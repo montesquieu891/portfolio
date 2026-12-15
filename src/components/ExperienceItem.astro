@@ -1,0 +1,42 @@
+---
+import type { Experience } from '../data/types';
+import CardArrow from './CardArrow.astro';
+import InteractiveCard from './InteractiveCard.astro';
+import TagList from './TagList.astro';
+
+interface Props {
+  item: Experience;
+}
+
+const { item } = Astro.props;
+---
+
+<InteractiveCard class="grid gap-2 sm:grid-cols-8 sm:gap-6">
+  <p class="pt-1 font-mono text-xs font-medium tracking-wide uppercase sm:col-span-2">{item.period}</p>
+  <div class="sm:col-span-6">
+    <h3 class="font-semibold leading-snug text-ink transition-colors duration-200 group-hover/card:text-accent">
+      {item.role} ·{' '}
+      {
+        item.url ? (
+          <a href={item.url} target="_blank" rel="noopener noreferrer">
+            {item.company}
+            <CardArrow />
+          </a>
+        ) : (
+          item.company
+        )
+      }
+    </h3>
+    <p class="mt-2 text-sm leading-normal">{item.summary}</p>
+    {
+      item.highlights.length > 0 && (
+        <ul class="mt-2 list-disc space-y-1 pl-5 text-sm leading-normal marker:text-accent/70">
+          {item.highlights.map((h) => (
+            <li>{h}</li>
+          ))}
+        </ul>
+      )
+    }
+    <TagList tags={item.tech} />
+  </div>
+</InteractiveCard>

@@ -1,0 +1,80 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import ExperienceItem from '../../components/ExperienceItem.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import Section from '../../components/Section.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import { getContent, getFeaturedProjects, isLocale, localeStaticPaths, shared } from '../../data';
+import type { SectionId } from '../../data/types';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { lang } = Astro.params;
+if (!isLocale(lang)) return Astro.redirect('/es/');
+
+const content = getContent(lang);
+const { ui } = content;
+const sections: SectionId[] = ['about', 'experience', 'projects'];
+const featured = getFeaturedProjects(content);
+---
+
+<BaseLayout lang={lang} title={content.meta.title} description={content.meta.description}>
+  <div class="mx-auto min-h-screen max-w-7xl px-6 py-12 md:px-12 md:py-16 lg:py-0">
+    <div class="lg:flex lg:justify-between lg:gap-4">
+      <Sidebar lang={lang} shared={shared} content={content} sections={sections} />
+
+      <main class="pt-24 lg:w-1/2 lg:py-24">
+        <Section id="about" title={ui.sectionTitles.about}>
+          <div class="space-y-4 leading-relaxed">
+            {content.about.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+        </Section>
+
+        <Section id="experience" title={ui.sectionTitles.experience}>
+          <ol class="group/list -mx-4 space-y-4 sm:-mx-5">
+            {
+              content.experience.map((item) => (
+                <li>
+                  <ExperienceItem item={item} />
+                </li>
+              ))
+            }
+          </ol>
+        </Section>
+
+        <Section id="projects" title={ui.sectionTitles.projects}>
+          <ul class="group/list -mx-4 space-y-6 sm:-mx-5">
+            {
+              featured.map((project) => (
+                <li>
+                  <ProjectCard
+                    project={project}
+                    labels={{
+                      viewDemo: ui.viewDemo,
+                      viewCode: ui.viewCode,
+                      imagePlaceholder: ui.imagePlaceholder,
+                    }}
+                  />
+                </li>
+              ))
+            }
+          </ul>
+
+          <a
+            href={getRelativeLocaleUrl(lang, 'archive')}
+            class="group mt-12 inline-flex items-center gap-2 font-semibold text-ink transition-colors duration-200 hover:text-accent"
+          >
+            {ui.viewArchive}
+            <span
+              aria-hidden="true"
+              class="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none"
+            >
+              →
+            </span>
+          </a>
+        </Section>
+      </main>
+    </div>
+  </div>
+</BaseLayout>

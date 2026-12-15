@@ -1,0 +1,65 @@
+---
+interface Props {
+  email: string;
+  label: string;
+  copiedLabel: string;
+  failedLabel: string;
+}
+
+const { email, label, copiedLabel, failedLabel } = Astro.props;
+---
+
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+  <a href={`mailto:${email}`} class="text-muted transition-colors duration-200 hover:text-ink">{email}</a>
+  <button
+    type="button"
+    data-copy-email={email}
+    data-label={label}
+    data-copied={copiedLabel}
+    data-failed={failedLabel}
+    class="rounded border border-line px-2 py-0.5 font-mono text-xs text-muted transition-colors duration-200 hover:border-accent hover:text-accent"
+  >
+    <span data-copy-text>{label}</span>
+  </button>
+  <span class="sr-only" aria-live="polite" data-copy-status></span>
+</div>
+
+<script>
+  async function copyText(text: string): Promise<boolean> {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fallback para contextos sin Clipboard API (p. ej. http en LAN).
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.append(textarea);
+      textarea.select();
+      const ok = document.execCommand('copy');
+      textarea.remove();
+      return ok;
+    }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((button) => {
+    const text = button.querySelector<HTMLElement>('[data-copy-text]');
+    const status = button.parentElement?.querySelector<HTMLElement>('[data-copy-status]');
+    let timer: number | undefined;
+
+    button.addEventListener('click', async () => {
+      const ok = await copyText(button.dataset.copyEmail ?? '');
+      const message = (ok ? button.dataset.copied : button.dataset.failed) ?? '';
+      if (text) text.textContent = message;
+      if (status) status.textContent = message;
+
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (text) text.textContent = button.dataset.label ?? '';
+        if (status) status.textContent = '';
+      }, 2000);
+    });
+  });
+</script>

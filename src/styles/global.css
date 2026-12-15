@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+/*
+ * Paleta "Obsidiana & Ámbar" (tema único, sin modo claro/oscuro).
+ * Todos los colores del sitio salen de acá; los componentes solo usan estos tokens.
+ */
+@theme {
+  --color-surface: #0c0c0e; /* fondo principal */
+  --color-raised: #16161a; /* tarjetas en hover */
+  --color-line: #27272a; /* bordes neutros */
+  --color-ink: #f4f4f5; /* texto principal */
+  --color-muted: #a1a1aa; /* texto secundario */
+  --color-accent: #f59e0b; /* acento único (ámbar) */
+  --color-glow: rgb(245 158 11 / 0.09); /* spotlight del cursor */
+  --shadow-card-glow: inset 0 1px 0 0 rgb(245 158 11 / 0.18); /* brillo superior en hover */
+}
+
+/* Fuentes: las variables --font-inter y --font-jetbrains-mono las define Astro (ver astro.config.mjs). */
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-surface font-sans text-muted antialiased;
+  }
+
+  ::selection {
+    @apply bg-accent/30 text-ink;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+/*
+ * Spotlight que sigue al cursor. El script solo actualiza --x / --y dentro de un requestAnimationFrame.
+ * Oculto en pantallas táctiles y con prefers-reduced-motion.
+ */
+.cursor-glow {
+  background: radial-gradient(600px at var(--x, 50%) var(--y, 50%), var(--color-glow), transparent 80%);
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+}
+
+.cursor-glow[data-active='true'] {
+  opacity: 1;
+}
+
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor-glow {
+    display: none;
+  }
+}

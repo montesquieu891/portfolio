@@ -1,0 +1,59 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import AwardBadge from '../../components/AwardBadge.astro';
+import InteractiveCard from '../../components/InteractiveCard.astro';
+import LanguageSwitcher from '../../components/LanguageSwitcher.astro';
+import ProjectLinks from '../../components/ProjectLinks.astro';
+import TagList from '../../components/TagList.astro';
+import { getContent, isLocale, localeStaticPaths, shared } from '../../data';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { lang } = Astro.params;
+if (!isLocale(lang)) return Astro.redirect('/es/');
+
+const content = getContent(lang);
+const { ui } = content;
+---
+
+<BaseLayout lang={lang} title={`${ui.archiveTitle} — ${shared.name}`} description={ui.archiveIntro}>
+  <div class="mx-auto min-h-screen max-w-3xl px-6 py-12 md:px-12 md:py-24">
+    <div class="flex items-center justify-between gap-4">
+      <a
+        href={getRelativeLocaleUrl(lang)}
+        class="group inline-flex items-center gap-2 text-sm font-semibold text-ink transition-colors duration-200 hover:text-accent"
+      >
+        <span
+          aria-hidden="true"
+          class="transition-transform duration-200 group-hover:-translate-x-1 motion-reduce:transition-none"
+        >
+          ←
+        </span>
+        {ui.backHome}
+      </a>
+      <LanguageSwitcher lang={lang} label={ui.languageLabel} />
+    </div>
+
+    <h1 class="mt-8 text-4xl font-bold tracking-tight text-ink">{ui.archiveTitle}</h1>
+    <p class="mt-4">{ui.archiveIntro}</p>
+
+    <ul class="group/list -mx-4 mt-12 space-y-4 sm:-mx-5">
+      {
+        content.projects.map((project) => (
+          <li>
+            <InteractiveCard>
+              {project.award && <AwardBadge label={project.award} class="mb-3" />}
+              <h2 class="text-lg font-semibold text-ink transition-colors duration-200 group-hover/card:text-accent">
+                {project.title}
+              </h2>
+              <p class="mt-2 text-sm leading-normal">{project.summary}</p>
+              <TagList tags={project.stack} />
+              <ProjectLinks links={project.links} labels={ui} class="mt-4" />
+            </InteractiveCard>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>

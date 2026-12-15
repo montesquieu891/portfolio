@@ -1,0 +1,32 @@
+---
+import type { ProjectLinks } from '../data/types';
+
+interface Props {
+  links: ProjectLinks;
+  labels: { viewDemo: string; viewCode: string };
+  class?: string;
+}
+
+const { links, labels, class: className } = Astro.props;
+const items = [
+  links.demo && { href: links.demo, label: labels.viewDemo },
+  links.github && { href: links.github, label: labels.viewCode },
+].filter((item): item is { href: string; label: string } => Boolean(item));
+---
+
+<ul class:list={['flex flex-wrap gap-x-5 gap-y-2', className]}>
+  {
+    items.map((item) => (
+      <li>
+        <a
+          href={item.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 font-mono text-xs font-semibold tracking-wide text-ink uppercase transition-colors duration-200 hover:text-accent"
+        >
+          {item.label} <span aria-hidden="true">↗</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

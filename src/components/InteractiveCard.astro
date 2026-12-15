@@ -1,0 +1,31 @@
+---
+/**
+ * Tarjeta con "efecto foco": al hacer hover (o foco con teclado) se destaca con fondo,
+ * borde ámbar sutil, brillo superior y scale 1.02, mientras las demás tarjetas de la misma lista bajan a opacity 50.
+ * La lista contenedora debe tener la clase `group/list`.
+ * Todo se anima con transform/opacity (GPU).
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<article
+  class:list={[
+    'group/card relative isolate rounded-lg p-4 sm:p-5',
+    'transition-[scale,opacity] duration-300 ease-out will-change-[scale]',
+    'hover:scale-[1.02] focus-within:scale-[1.02]',
+    'lg:group-hover/list:opacity-50 lg:group-focus-within/list:opacity-50 lg:hover:opacity-100! lg:focus-within:opacity-100!',
+    'motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:focus-within:scale-100',
+    className,
+  ]}
+>
+  <div
+    aria-hidden="true"
+    class="absolute inset-0 -z-10 rounded-lg border border-accent/25 bg-raised opacity-0 shadow-card-glow transition-opacity duration-300 group-focus-within/card:opacity-100 group-hover/card:opacity-100 motion-reduce:transition-none"
+  >
+  </div>
+  <slot />
+</article>

@@ -1,0 +1,65 @@
+---
+import { Image } from 'astro:assets';
+import type { FeaturedProject } from '../data/types';
+import AwardBadge from './AwardBadge.astro';
+import CardArrow from './CardArrow.astro';
+import InteractiveCard from './InteractiveCard.astro';
+import ProjectLinks from './ProjectLinks.astro';
+
+interface Props {
+  project: FeaturedProject;
+  labels: {
+    viewDemo: string;
+    viewCode: string;
+    imagePlaceholder: string;
+  };
+}
+
+const { project, labels } = Astro.props;
+// La preview y el título llevan a la demo; si no hay demo, al repositorio.
+const primaryUrl = project.links.demo ?? project.links.github;
+const primaryLabel = project.links.demo ? labels.viewDemo : labels.viewCode;
+const external = { target: '_blank', rel: 'noopener noreferrer' } as const;
+---
+
+<InteractiveCard>
+  <a
+    href={primaryUrl}
+    {...external}
+    aria-label={`${primaryLabel}: ${project.title}`}
+    class="block aspect-video overflow-hidden rounded-md border border-line bg-raised transition-colors duration-300 group-hover/card:border-accent/40"
+  >
+    {
+      project.image ? (
+        <Image
+          src={project.image.src}
+          alt={project.image.alt}
+          widths={[640, 960, 1280]}
+          sizes="(min-width: 1024px) 560px, 100vw"
+          class="h-full w-full object-cover object-top opacity-90 transition-opacity duration-300 group-hover/card:opacity-100"
+        />
+      ) : (
+        <span class="flex h-full w-full items-center justify-center font-mono text-xs tracking-widest uppercase">
+          {labels.imagePlaceholder}
+        </span>
+      )
+    }
+  </a>
+
+  {project.award && <AwardBadge label={project.award} class="mt-4" />}
+
+  <h3 class="mt-4 text-lg font-semibold text-ink">
+    <a href={primaryUrl} {...external} class="transition-colors duration-200 group-hover/card:text-accent">
+      {project.title}<CardArrow />
+    </a>
+  </h3>
+
+  <p class="mt-2 text-sm leading-normal">{project.problem}</p>
+  <p class="text-sm leading-normal text-ink/90">{project.impact}</p>
+
+  <ul class="mt-3 list-disc space-y-1 pl-5 text-sm leading-normal marker:text-accent/70">
+    {project.tech.map((bullet) => <li>{bullet}</li>)}
+  </ul>
+
+  <ProjectLinks links={project.links} labels={labels} class="mt-4" />
+</InteractiveCard>

@@ -1,0 +1,6 @@
+---
+// Raíz: redirige al idioma por defecto (/es/). Astro la exige para `redirectToDefaultLocale`.
+import { getRelativeLocaleUrl } from 'astro:i18n';
+
+return Astro.redirect(getRelativeLocaleUrl('es'));
+---

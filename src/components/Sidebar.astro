@@ -1,0 +1,114 @@
+---
+import type { Locale, SectionId, SharedData, SiteContent } from '../data/types';
+import CopyEmailButton from './CopyEmailButton.astro';
+import Icon, { type IconName } from './Icon.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+
+interface Props {
+  lang: Locale;
+  shared: SharedData;
+  content: SiteContent;
+  sections: SectionId[];
+}
+
+const { lang, shared, content, sections } = Astro.props;
+const { ui } = content;
+
+const quickLinks: { label: string; href: string; icon: IconName }[] = [
+  { label: ui.links.linkedin, href: shared.links.linkedin, icon: 'linkedin' },
+  { label: ui.links.github, href: shared.links.github, icon: 'github' },
+  { label: ui.links.cv, href: content.cvUrl, icon: 'resume' },
+];
+---
+
+<header
+  class="flex flex-col gap-10 lg:sticky lg:top-0 lg:max-h-screen lg:w-1/2 lg:justify-between lg:gap-0 lg:py-24"
+>
+  <div>
+    <h1 class="text-4xl font-bold tracking-tight text-ink sm:text-5xl">
+      <a href={`/${lang}/`}>{shared.name}</a>
+    </h1>
+    <h2 class="mt-3 text-lg font-medium tracking-tight text-ink sm:text-xl">{content.headline}</h2>
+    <p class="mt-4 max-w-xs leading-normal">{content.tagline}</p>
+
+    <nav class="hidden lg:block" aria-label={ui.sectionsNavLabel}>
+      <ul class="mt-16 w-max space-y-1">
+        {
+          sections.map((id) => (
+            <li>
+              <a href={`#${id}`} data-nav-link={id} class="group flex items-center py-3">
+                <span class="mr-4 h-px w-8 bg-muted transition-[width,background-color] duration-300 ease-out group-hover:w-16 group-hover:bg-accent group-focus-visible:w-16 group-focus-visible:bg-accent group-data-[active=true]:w-16 group-data-[active=true]:bg-accent motion-reduce:transition-none" />
+                <span class="text-xs font-bold tracking-widest uppercase transition-colors duration-200 group-hover:text-ink group-data-[active=true]:text-accent">
+                  {ui.nav[id]}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+
+  <div class="flex flex-col gap-5">
+    <LanguageSwitcher lang={lang} label={ui.languageLabel} />
+
+    <ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+      {
+        quickLinks.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group/link inline-flex items-center gap-2 transition-colors duration-200 hover:text-ink"
+            >
+              <Icon
+                name={link.icon}
+                class="size-4 transition-[color,translate] duration-200 group-hover/link:-translate-y-0.5 group-hover/link:text-accent motion-reduce:transition-none motion-reduce:group-hover/link:translate-y-0"
+              />
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div>
+      <p class="mb-1 font-mono text-xs font-medium tracking-widest uppercase">{ui.links.email}</p>
+      <CopyEmailButton
+        email={shared.email}
+        label={ui.copyEmail}
+        copiedLabel={ui.copied}
+        failedLabel={ui.copyFailed}
+      />
+    </div>
+  </div>
+</header>
+
+<script>
+  // Marca como activo el link de la sección visible (scroll spy liviano).
+  const links = new Map<string, HTMLElement>();
+  document.querySelectorAll<HTMLElement>('[data-nav-link]').forEach((link) => {
+    if (link.dataset.navLink) links.set(link.dataset.navLink, link);
+  });
+
+  const setActive = (id: string) => {
+    links.forEach((link, key) => {
+      link.dataset.active = String(key === id);
+    });
+  };
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) setActive(entry.target.id);
+      });
+    },
+    { rootMargin: '-40% 0px -55% 0px' },
+  );
+
+  links.forEach((_, id) => {
+    const section = document.getElementById(id);
+    if (section) observer.observe(section);
+  });
+</script>
