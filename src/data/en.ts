@@ -2,6 +2,7 @@ import type { SiteContent } from './types';
 import lugaPreview from '../assets/projects/luga.png';
 import macroRadarPreview from '../assets/projects/argentina-macro-radar.png';
 import insiderPreview from '../assets/projects/insider-intelligence.png';
+import creditScoringPreview from '../assets/projects/credit-scoring.jpg';
 
 // Content taken from the English CV and each project's README.
 export const en: SiteContent = {
@@ -107,7 +108,7 @@ export const en: SiteContent = {
       summary: 'Credit approval model evaluated by expected cost per application, not accuracy.',
       problem: 'Approving or rejecting consumer loans to minimize the bank’s expected cost, not to maximize accuracy.',
       impact: 'Showed an auditable scorecard ties with ensembles and that savings depend on the real default rate (provable from 7.5%).',
-      image: null,
+      image: { src: creditScoringPreview, alt: 'Credit Scoring dashboard: expected cost per application, AUC, break-even map by default rate, ROC curves and WoE feature contributions.' },
       links: { github: 'https://github.com/montesquieu891/credit-scoring-trees-german-credit' },
       stack: ['Python', 'scikit-learn', 'pytest'],
       tech: [

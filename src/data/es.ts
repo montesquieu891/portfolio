@@ -2,6 +2,7 @@ import type { SiteContent } from './types';
 import lugaPreview from '../assets/projects/luga.png';
 import macroRadarPreview from '../assets/projects/argentina-macro-radar.png';
 import insiderPreview from '../assets/projects/insider-intelligence.png';
+import creditScoringPreview from '../assets/projects/credit-scoring.jpg';
 
 // Contenido tomado del CV y de los READMEs de cada proyecto.
 export const es: SiteContent = {
@@ -107,7 +108,7 @@ export const es: SiteContent = {
       summary: 'Modelo de aprobación de créditos evaluado por costo esperado por solicitud, no por accuracy.',
       problem: 'Aprobar o rechazar créditos de consumo minimizando el costo esperado para el banco, no maximizando la accuracy.',
       impact: 'Mostró que un scorecard auditable empata con los ensambles y que el ahorro depende de la mora real (demostrable desde 7,5%).',
-      image: null,
+      image: { src: creditScoringPreview, alt: 'Dashboard de Credit Scoring: costo esperado por solicitud, AUC, mapa de equilibrio por tasa de mora, curvas ROC y contribución WoE de las variables.' },
       links: { github: 'https://github.com/montesquieu891/credit-scoring-trees-german-credit' },
       stack: ['Python', 'scikit-learn', 'pytest'],
       tech: [

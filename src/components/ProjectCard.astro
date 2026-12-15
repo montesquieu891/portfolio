@@ -34,7 +34,8 @@ const external = { target: '_blank', rel: 'noopener noreferrer' } as const;
         <Image
           src={project.image.src}
           alt={project.image.alt}
-          widths={[640, 960, 1280]}
+          widths={[640, 960, 1280, 1600]}
+          quality={90}
           sizes="(min-width: 1024px) 560px, 100vw"
           class="h-full w-full object-cover object-top opacity-90 transition-opacity duration-300 group-hover/card:opacity-100"
         />
