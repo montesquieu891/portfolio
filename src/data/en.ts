@@ -291,7 +291,8 @@ export const en: SiteContent = {
       title: 'Margin at Risk',
       summary:
         'Open hedging simulator for soybean producers: jointly models price, yield, basis and margin calls, and compares futures, puts, collars and synthetic puts on the distribution of the season’s margin, not on a single price.',
-      links: { github: 'https://github.com/montesquieu891/margen-en-riesgo' },
+      // The repo is private: only the demo is linked.
+      links: { demo: 'https://margen-en-riesgo.onrender.com/' },
       stack: ['Derivatives', 'Hedging', 'Simulation'],
     },
     {

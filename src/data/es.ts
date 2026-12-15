@@ -291,7 +291,8 @@ export const es: SiteContent = {
       title: 'Margen en Riesgo',
       summary:
         'Simulador abierto de coberturas para productores de soja: modela juntos precio, rinde, base y márgenes de garantía, y compara futuros, puts, collar y put sintético sobre la distribución del margen de la campaña, no sobre un único precio.',
-      links: { github: 'https://github.com/montesquieu891/margen-en-riesgo' },
+      // El repo es privado: solo se enlaza la demo.
+      links: { demo: 'https://margen-en-riesgo.onrender.com/' },
       stack: ['Derivados', 'Coberturas', 'Simulación'],
     },
     {
