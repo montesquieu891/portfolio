@@ -1,0 +1,216 @@
+---
+import { Image } from 'astro:assets';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { getCaseStudyProjects, getContent, shared, type Locale } from '../../data';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { caseStudyAlternates, caseStudyUrl } from '../../utils/i18n';
+import AwardBadge from '../AwardBadge.astro';
+import Icon from '../Icon.astro';
+import LanguageSwitcher from '../LanguageSwitcher.astro';
+import ProjectLinks from '../ProjectLinks.astro';
+import CaseStudySection from './CaseStudySection.astro';
+
+interface Props {
+  lang: Locale;
+  slug: string;
+}
+
+const { lang, slug } = Astro.props;
+const content = getContent(lang);
+const { ui } = content;
+const t = ui.caseStudy;
+
+const projects = getCaseStudyProjects(content);
+const index = projects.findIndex((p) => p.slug === slug);
+const project = projects[index];
+if (!project) throw new Error(`[case-study/${lang}] No hay caso de estudio para "${slug}".`);
+
+const cs = project.caseStudy;
+// Navegación circular al siguiente caso, en el mismo orden que la home.
+const next = projects.length > 1 ? projects[(index + 1) % projects.length] : undefined;
+const backUrl = `${getRelativeLocaleUrl(lang)}#projects`;
+const label = 'font-mono text-[11px] font-medium tracking-widest uppercase';
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${project.title} · ${t.eyebrow} — ${shared.name}`}
+  description={project.summary}
+  alternates={caseStudyAlternates(slug)}
+>
+  <div class="mx-auto max-w-3xl px-6 py-12">
+    <div class="flex items-center justify-between gap-4">
+      <a
+        href={backUrl}
+        class="group inline-flex items-center gap-2 text-sm font-semibold text-ink transition-colors duration-200 hover:text-accent"
+      >
+        <span
+          aria-hidden="true"
+          class="transition-transform duration-200 group-hover:-translate-x-1 motion-reduce:transition-none"
+        >
+          ←
+        </span>
+        {t.backToProjects}
+      </a>
+      <LanguageSwitcher lang={lang} label={ui.languageLabel} alternates={caseStudyAlternates(slug)} />
+    </div>
+
+    <article class="mt-12">
+      <header>
+        <p class="font-mono text-xs font-semibold tracking-widest text-accent uppercase">{t.eyebrow}</p>
+        <h1 class="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">{project.title}</h1>
+        {project.award && <AwardBadge label={project.award} class="mt-4" />}
+        <p class="mt-4 text-lg leading-relaxed">{project.problem}</p>
+        <ProjectLinks links={project.links} labels={ui} class="mt-6" />
+
+        {
+          project.image && (
+            <figure class="mt-8 aspect-video overflow-hidden rounded-lg border border-line bg-raised">
+              <Image
+                src={project.image.src}
+                alt={project.image.alt}
+                widths={[640, 960, 1280, 1600]}
+                quality={90}
+                sizes="(min-width: 768px) 720px, 100vw"
+                loading="eager"
+                class="h-full w-full object-cover object-top"
+              />
+            </figure>
+          )
+        }
+      </header>
+
+      <!-- Veredicto: el memo de 20 segundos. -->
+      <section aria-labelledby="verdict-title" class="mt-12 rounded-r-lg border-l-2 border-accent bg-raised p-6 sm:p-8">
+        <h2 id="verdict-title" class="font-mono text-xs font-semibold tracking-widest text-accent uppercase">
+          {t.verdictTitle}
+        </h2>
+        <dl class="mt-5 space-y-5">
+          <div>
+            <dt class:list={[label, 'text-muted']}>{t.questionLabel}</dt>
+            <dd class="mt-1.5 text-lg leading-snug font-semibold text-ink">{cs.verdict.question}</dd>
+          </div>
+          <div>
+            <dt class:list={[label, 'text-muted']}>{t.answerLabel}</dt>
+            <dd class="mt-1.5 leading-relaxed text-ink/90">{cs.verdict.answer}</dd>
+          </div>
+        </dl>
+      </section>
+
+      {
+        cs.kpis && (
+          <section aria-labelledby="kpis-title" class="mt-6">
+            <h2 id="kpis-title" class="sr-only">
+              {t.kpisTitle}
+            </h2>
+            <dl
+              class:list={[
+                'grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line',
+                cs.kpis.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-4',
+              ]}
+            >
+              {cs.kpis.map((kpi) => (
+                <div class="flex flex-col bg-surface p-4">
+                  <dt class:list={[label, 'text-muted']}>{kpi.label}</dt>
+                  <dd class="mt-2 font-mono text-xl font-semibold text-accent">{kpi.value}</dd>
+                  {kpi.note && <dd class="mt-1 text-xs leading-snug">{kpi.note}</dd>}
+                </div>
+              ))}
+            </dl>
+          </section>
+        )
+      }
+
+      {
+        cs.decisions && cs.decisions.length > 0 && (
+          <CaseStudySection id="decisions" title={t.decisionsTitle}>
+            <ol class="space-y-4">
+              {cs.decisions.map((d) => (
+                <li class="rounded-lg border border-line p-5">
+                  <p class:list={[label, 'text-accent']}>{t.choiceLabel}</p>
+                  <p class="mt-1 font-semibold text-ink">{d.choice}</p>
+                  <dl class="mt-4 grid gap-x-4 gap-y-1 text-sm leading-relaxed sm:grid-cols-[6.5rem_1fr] sm:gap-y-3">
+                    <dt class:list={[label, 'text-muted sm:pt-0.5']}>{t.alternativeLabel}</dt>
+                    <dd class="mb-2 sm:mb-0">{d.alternative}</dd>
+                    <dt class:list={[label, 'text-muted sm:pt-0.5']}>{t.reasonLabel}</dt>
+                    <dd class="text-ink/90">{d.reason}</dd>
+                  </dl>
+                </li>
+              ))}
+            </ol>
+          </CaseStudySection>
+        )
+      }
+
+      {
+        cs.rigor && cs.rigor.length > 0 && (
+          <CaseStudySection id="rigor" title={t.rigorTitle}>
+            <ul class="grid gap-4 sm:grid-cols-2">
+              {cs.rigor.map((item) => (
+                <li class="rounded-lg bg-raised p-5">
+                  <p class="flex items-center gap-2.5 font-semibold text-ink">
+                    <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-accent" />
+                    {item.title}
+                  </p>
+                  <p class="mt-2 text-sm leading-relaxed">{item.detail}</p>
+                </li>
+              ))}
+            </ul>
+          </CaseStudySection>
+        )
+      }
+
+      {
+        cs.pipeline && cs.pipeline.length > 0 && (
+          <CaseStudySection id="pipeline" title={t.pipelineTitle}>
+            <ol class="ml-1 border-l border-line">
+              {cs.pipeline.map((s, i) => (
+                <li class="relative pb-8 pl-8 last:pb-0">
+                  <span
+                    aria-hidden="true"
+                    class="absolute top-1 -left-[5px] size-[9px] rounded-full border border-accent bg-surface"
+                  />
+                  <p class:list={[label, 'text-accent']}>
+                    {String(i + 1).padStart(2, '0')} · {s.step}
+                  </p>
+                  <p class="mt-1 font-semibold text-ink">{s.title}</p>
+                  <p class="mt-1 text-sm leading-relaxed">{s.detail}</p>
+                </li>
+              ))}
+            </ol>
+          </CaseStudySection>
+        )
+      }
+
+      <CaseStudySection id="limits" title={t.limitsTitle}>
+        <ul class="space-y-3 rounded-lg border border-line p-5 sm:p-6">
+          {
+            cs.limits.map((limit) => (
+              <li class="flex gap-3 leading-relaxed">
+                <span aria-hidden="true" class="mt-[0.75em] h-px w-3 shrink-0 bg-accent" />
+                <span>{limit}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </CaseStudySection>
+    </article>
+
+    {
+      next && (
+        <nav aria-label={t.nextCase} class="mt-16 border-t border-line pt-8">
+          <a href={caseStudyUrl(lang, next.slug)} class="group block">
+            <span class:list={[label, 'text-muted']}>{t.nextCase}</span>
+            <span class="mt-2 flex items-center gap-2 text-xl font-semibold text-ink transition-colors duration-200 group-hover:text-accent">
+              {next.title}
+              <Icon
+                name="arrow-right"
+                class="size-5 shrink-0 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none"
+              />
+            </span>
+          </a>
+        </nav>
+      )
+    }
+  </div>
+</BaseLayout>

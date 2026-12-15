@@ -8,15 +8,19 @@ import ProjectLinks from './ProjectLinks.astro';
 
 interface Props {
   project: FeaturedProject;
+  /** URL del caso de estudio, si el proyecto tiene uno. */
+  caseStudyHref?: string;
   labels: {
     viewDemo: string;
     viewCode: string;
+    viewCaseStudy: string;
     imagePlaceholder: string;
   };
 }
 
-const { project, labels } = Astro.props;
-// La preview y el título llevan a la demo; si no hay demo, al repositorio.
+const { project, caseStudyHref, labels } = Astro.props;
+// La preview lleva a la demo (si no hay demo, al repositorio).
+// El título lleva al caso de estudio cuando existe; si no, al mismo destino que la preview.
 const primaryUrl = project.links.demo ?? project.links.github;
 const primaryLabel = project.links.demo ? labels.viewDemo : labels.viewCode;
 const external = { target: '_blank', rel: 'noopener noreferrer' } as const;
@@ -50,9 +54,19 @@ const external = { target: '_blank', rel: 'noopener noreferrer' } as const;
   {project.award && <AwardBadge label={project.award} class="mt-4" />}
 
   <h3 class="mt-4 text-lg font-semibold text-ink">
-    <a href={primaryUrl} {...external} class="transition-colors duration-200 group-hover/card:text-accent">
-      {project.title}<CardArrow />
-    </a>
+    {
+      caseStudyHref ? (
+        <a href={caseStudyHref} class="transition-colors duration-200 group-hover/card:text-accent">
+          {project.title}
+          <CardArrow direction="right" />
+        </a>
+      ) : (
+        <a href={primaryUrl} {...external} class="transition-colors duration-200 group-hover/card:text-accent">
+          {project.title}
+          <CardArrow />
+        </a>
+      )
+    }
   </h3>
 
   <p class="mt-2 text-sm leading-normal">{project.problem}</p>
@@ -62,5 +76,10 @@ const external = { target: '_blank', rel: 'noopener noreferrer' } as const;
     {project.tech.map((bullet) => <li>{bullet}</li>)}
   </ul>
 
-  <ProjectLinks links={project.links} labels={labels} class="mt-4" />
+  <ProjectLinks
+    links={project.links}
+    labels={labels}
+    caseStudy={caseStudyHref ? { href: caseStudyHref, label: labels.viewCaseStudy } : undefined}
+    class="mt-4"
+  />
 </InteractiveCard>

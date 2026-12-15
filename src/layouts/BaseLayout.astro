@@ -2,17 +2,20 @@
 import { Font } from 'astro:assets';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { locales, type Locale } from '../data';
-import { stripLocale } from '../utils/i18n';
+import { stripLocale, type LocaleAlternates } from '../utils/i18n';
 import '../styles/global.css';
 
 interface Props {
   lang: Locale;
   title: string;
   description: string;
+  /** URLs de esta misma página en cada idioma (hreflang), cuando la ruta cambia según el idioma. */
+  alternates?: LocaleAlternates;
 }
 
-const { lang, title, description } = Astro.props;
+const { lang, title, description, alternates } = Astro.props;
 const path = stripLocale(Astro.url.pathname);
+const hrefFor = (l: Locale) => alternates?.[l] ?? getRelativeLocaleUrl(l, path);
 ---
 
 <!doctype html>
@@ -26,7 +29,7 @@ const path = stripLocale(Astro.url.pathname);
     <link rel="icon" href="/favicon.ico" />
     <Font cssVariable="--font-inter" preload />
     <Font cssVariable="--font-jetbrains-mono" />
-    {locales.map((l) => <link rel="alternate" hreflang={l} href={getRelativeLocaleUrl(l, path)} />)}
+    {locales.map((l) => <link rel="alternate" hreflang={l} href={hrefFor(l)} />)}
     <title>{title}</title>
   </head>
   <body>

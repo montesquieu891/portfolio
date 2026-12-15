@@ -1,0 +1,13 @@
+---
+import CaseStudyView from '../../../components/case-study/CaseStudyView.astro';
+import { caseStudyStaticPaths } from '../../../data';
+
+export function getStaticPaths() {
+  return caseStudyStaticPaths('es');
+}
+
+const { slug } = Astro.params;
+if (!slug) throw new Error('[case-study/es] Falta el slug.');
+---
+
+<CaseStudyView lang="es" slug={slug} />

@@ -4,26 +4,40 @@ import type { ProjectLinks } from '../data/types';
 interface Props {
   links: ProjectLinks;
   labels: { viewDemo: string; viewCode: string };
+  /** Link interno al caso de estudio: va primero y lleva → en lugar de ↗. */
+  caseStudy?: { href: string; label: string };
   class?: string;
 }
 
-const { links, labels, class: className } = Astro.props;
-const items = [
+const { links, labels, caseStudy, class: className } = Astro.props;
+const external = [
   links.demo && { href: links.demo, label: labels.viewDemo },
   links.github && { href: links.github, label: labels.viewCode },
 ].filter((item): item is { href: string; label: string } => Boolean(item));
+const linkClass =
+  'group/link inline-flex items-center gap-1.5 font-mono text-xs font-semibold tracking-wide uppercase transition-colors duration-200 hover:text-accent';
 ---
 
 <ul class:list={['flex flex-wrap gap-x-5 gap-y-2', className]}>
   {
-    items.map((item) => (
+    caseStudy && (
       <li>
-        <a
-          href={item.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 font-mono text-xs font-semibold tracking-wide text-ink uppercase transition-colors duration-200 hover:text-accent"
-        >
+        <a href={caseStudy.href} class:list={[linkClass, 'text-accent hover:text-ink']}>
+          {caseStudy.label}
+          <span
+            aria-hidden="true"
+            class="transition-transform duration-200 group-hover/link:translate-x-0.5 motion-reduce:transition-none"
+          >
+            →
+          </span>
+        </a>
+      </li>
+    )
+  }
+  {
+    external.map((item) => (
+      <li>
+        <a href={item.href} target="_blank" rel="noopener noreferrer" class:list={[linkClass, 'text-ink']}>
           {item.label} <span aria-hidden="true">↗</span>
         </a>
       </li>

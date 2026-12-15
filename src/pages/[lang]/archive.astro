@@ -7,6 +7,7 @@ import ProjectLinks from '../../components/ProjectLinks.astro';
 import TagList from '../../components/TagList.astro';
 import { getContent, isLocale, localeStaticPaths, shared } from '../../data';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { caseStudyUrl } from '../../utils/i18n';
 
 export const getStaticPaths = localeStaticPaths;
 
@@ -49,7 +50,16 @@ const { ui } = content;
               </h2>
               <p class="mt-2 text-sm leading-normal">{project.summary}</p>
               <TagList tags={project.stack} />
-              <ProjectLinks links={project.links} labels={ui} class="mt-4" />
+              <ProjectLinks
+                links={project.links}
+                labels={ui}
+                caseStudy={
+                  project.featured && project.caseStudy
+                    ? { href: caseStudyUrl(lang, project.slug), label: ui.caseStudy.viewCaseStudy }
+                    : undefined
+                }
+                class="mt-4"
+              />
             </InteractiveCard>
           </li>
         ))
