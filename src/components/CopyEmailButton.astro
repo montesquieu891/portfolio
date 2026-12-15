@@ -17,7 +17,7 @@ const { email, label, copiedLabel, failedLabel } = Astro.props;
     data-label={label}
     data-copied={copiedLabel}
     data-failed={failedLabel}
-    class="rounded border border-line px-2 py-0.5 font-mono text-xs text-muted transition-colors duration-200 hover:border-accent hover:text-accent"
+    class="rounded border border-line px-2 py-0.5 font-mono text-xs text-muted transition-colors duration-200 hover:border-accent hover:text-accent data-[state=copied]:border-accent data-[state=copied]:bg-accent/10 data-[state=copied]:text-accent"
   >
     <span data-copy-text>{label}</span>
   </button>
@@ -54,10 +54,13 @@ const { email, label, copiedLabel, failedLabel } = Astro.props;
       const message = (ok ? button.dataset.copied : button.dataset.failed) ?? '';
       if (text) text.textContent = message;
       if (status) status.textContent = message;
+      // Feedback inmediato: en ámbar si se copió.
+      button.dataset.state = ok ? 'copied' : 'failed';
 
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
         if (text) text.textContent = button.dataset.label ?? '';
+        delete button.dataset.state;
         if (status) status.textContent = '';
       }, 2000);
     });
