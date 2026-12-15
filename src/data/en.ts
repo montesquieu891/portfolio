@@ -3,7 +3,7 @@ import lugaPreview from '../assets/projects/luga.png';
 import macroRadarPreview from '../assets/projects/argentina-macro-radar.png';
 import insiderPreview from '../assets/projects/insider-intelligence.png';
 
-// Content taken from the CV and each project's README.
+// Content taken from the English CV and each project's README.
 export const en: SiteContent = {
   meta: {
     title: 'Juan Andrés Fernández — Data Scientist',
@@ -11,30 +11,29 @@ export const en: SiteContent = {
       'Data Scientist focused on quantitative finance and Machine Learning. Experience, projects and contact.',
   },
   headline: 'Data Scientist · Quantitative Finance & Machine Learning',
-  tagline: 'I turn complex financial information into concrete decision-making tools.',
-  // Only a Spanish CV exists for now.
-  cvUrl: '/cv/cv-juan-andres-fernandez.pdf',
+  tagline: 'I turn complex information into actionable tools for decision-making.',
+  cvUrl: '/cv/cv-juan-andres-fernandez-en.pdf',
   about: [
-    'I study Data Science at UNLP, with a background in Economics. I am passionate about the intersection of financial markets, quantitative analysis and data-driven solutions.',
-    'I am looking to join a team in the financial ecosystem —banks, brokers or fintechs— in risk, trading analytics or research roles.',
+    'I am a Data Science undergraduate at UNLP with a background in Economics, passionate about the intersection of financial markets, quantitative analysis, and data-driven software.',
+    'I am seeking to join a team within the financial ecosystem —banks, brokers, or fintechs— in risk, trading analytics, or research roles.',
   ],
   experience: [
     {
       company: 'A3 Mercados · NOR XII Program',
-      role: 'Derivatives Trader in Training',
+      role: 'Derivatives Trader Trainee',
       period: '2026 — Present',
       summary:
-        'Junior Financial Segment: structured training in Argentine derivatives, focused on compliance and risk management.',
+        'Junior Financial Segment: structured training in Argentine financial derivatives, focused on compliance and risk management.',
       highlights: [
-        'Built desk-style Python tools: a compliance tracker, a spread/repo calculator for pricing and a cross-asset deviation detector used as a trading signal.',
+        'Built desk-style tools in Python: a compliance tracker, a spread/carry pricing calculator, and a cross-asset deviation detector used as a trading signal.',
       ],
       tech: ['Python', 'Derivatives', 'Risk management'],
     },
     {
       company: 'La Plata',
-      role: 'Private Tutor in Economics and Mathematics',
+      role: 'Private Tutor — Economics & Mathematics',
       period: '2022 — 2023',
-      summary: 'Macroeconomics, Calculus and Linear Algebra for 40+ university students.',
+      summary: 'Taught Macroeconomics, Calculus, and Linear Algebra to over 40 undergraduate students.',
       highlights: [],
       tech: ['Macroeconomics', 'Calculus', 'Linear Algebra'],
     },
@@ -43,7 +42,7 @@ export const en: SiteContent = {
       role: 'Data Analyst',
       period: '2020 — 2021',
       summary:
-        'Excel inventory models for 500+ SKUs: turnover, critical levels and automated reorder points.',
+        'Built Excel inventory models for 500+ SKUs covering turnover, critical stock levels, and automated reorder points.',
       highlights: [],
       tech: ['Excel', 'Inventory management'],
     },
@@ -53,8 +52,8 @@ export const en: SiteContent = {
     {
       featured: true,
       slug: 'luga',
-      title: 'Lüga — Real estate prices in Buenos Aires',
-      award: '1st place · Samsung Innovation Campus',
+      title: 'Lüga — Buenos Aires Real Estate Pricing',
+      award: '1st Place Winner · Samsung Innovation Campus',
       summary: 'Real estate price estimation in Buenos Aires with an ETL → inference pipeline deployed on Apify.',
       problem: 'Estimating property prices in Buenos Aires from scattered, uncurated market data.',
       impact: 'Won 1st place at Samsung Innovation Campus with an end-to-end pipeline, from raw data to a deployed model.',
@@ -80,7 +79,7 @@ export const en: SiteContent = {
       tech: [
         'Monetary impulse, accounting breakdown of reserves and ex-ante/ex-post real rates.',
         'Expectations divergence (REM) and Treasury rollover on official series.',
-        'Per-source slices and data quality checks with alerts.',
+        'Source-level breakdowns and automated data-quality checks with alerts.',
         'Automated briefing with open hypotheses.',
       ],
     },
@@ -96,7 +95,7 @@ export const en: SiteContent = {
       stack: ['Python', 'FastAPI', 'GitHub Actions', 'SEC EDGAR'],
       tech: [
         '7-factor alphas with Holm correction for multiple comparisons.',
-        'Deflated Sharpe and Shumway survivorship bounds against selection bias.',
+        'Deflated Sharpe Ratio and Shumway survival bounds against selection bias.',
         'Incremental SEC EDGAR sync in Python with a FastAPI API.',
         'CI with GitHub Actions and 340+ tests.',
       ],
